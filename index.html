@@ -87,7 +87,7 @@ h2{margin:12px 0 0;font:800 clamp(2rem,5vw,3.4rem)/1 var(--display);letter-spaci
 
 .grid{columns:3 270px;column-gap:18px}
 .tile{position:relative;display:block;width:100%;margin:0 0 18px;padding:0;border:0;background:none;break-inside:avoid;border-radius:18px;text-align:left;
-  transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease,box-shadow .25s ease;box-shadow:0 20px 44px -22px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.09);animation:pop .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--n,0)*35ms)}
+  transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(var(--s,1));transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s ease,filter .35s ease;box-shadow:0 20px 44px -22px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.09)}
 .tile:hover{box-shadow:0 30px 60px -24px rgba(139,92,246,.55),0 0 0 1px rgba(255,255,255,.2)}
 .tile img{display:block;width:100%;height:auto;border-radius:18px}
 .cap{position:absolute;inset:auto 0 0 0;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:46px 16px 14px;border-radius:0 0 18px 18px;background:linear-gradient(to top,rgba(8,5,18,.92),transparent);opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s}
@@ -95,6 +95,14 @@ h2{margin:12px 0 0;font:800 clamp(2rem,5vw,3.4rem)/1 var(--display);letter-spaci
 .cap b{font:700 .9rem/1.25 var(--display)}
 .cap i{flex:none;font:600 .66rem/1 var(--body);font-style:normal;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
 @media (hover:none){.cap{opacity:1;transform:none}}
+
+/* hover: the piece you point at grows, the rest step back */
+a.tile{text-decoration:none;color:inherit}
+@media (hover:hover){
+  .tile{position:relative}
+  .tile:hover,.tile:focus-visible{--s:1.08;z-index:3;box-shadow:0 44px 80px -26px rgba(139,92,246,.7),0 0 0 1px rgba(255,255,255,.28)}
+  .grid:has(.tile:hover) .tile:not(:hover){--s:.95;filter:brightness(.5) saturate(.7)}
+}
 
 /* test */
 .test{background:linear-gradient(180deg,transparent,rgba(91,33,182,.16) 40%,transparent);margin-inline:calc(-1*var(--gutter-l)) calc(-1*var(--gutter-r));padding-inline:var(--gutter-l) var(--gutter-r)}
@@ -143,6 +151,46 @@ footer a:hover{color:var(--gold)}
 @keyframes drain{from{width:100%}to{width:0}}
 .js .rv{opacity:.22;transform:translateY(26px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
 .js .rv.on{opacity:1;transform:none}
+
+/* ---------- scroll animations (everything below the hero) ---------- */
+/* progress line in the nav */
+.nav::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,var(--violet),var(--gold));transform:scaleX(var(--p,0));transform-origin:left;pointer-events:none}
+
+/* headings: words rise out of a mask */
+.anim .split .w{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .1em .16em 0;margin:0 -.1em -.16em 0}
+.anim .split .w>span{display:inline-block;transform:translateY(115%) rotate(4deg);transform-origin:0 100%;transition:transform 1s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i)*75ms)}
+.anim .split.on .w>span{transform:none}
+
+/* gallery: each piece wipes open from the bottom while the image settles back */
+.anim .tile{overflow:hidden;opacity:0;clip-path:inset(100% 0 0 0 round 18px);
+  transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s ease,filter .35s ease,opacity .5s ease var(--d,0ms),clip-path 1.1s cubic-bezier(.2,.8,.2,1) var(--d,0ms)}
+.anim .tile.in{opacity:1;clip-path:inset(-90px round 18px)}
+.anim .tile img{transform:scale(1.32);transition:transform 1.6s cubic-bezier(.2,.8,.2,1) var(--d,0ms)}
+.anim .tile.in img{transform:none}
+
+/* filter chips pop in one after another */
+.anim .chips .chip{opacity:0;transform:translateY(12px) scale(.92);transition:color .2s,background .2s,border-color .2s,opacity .6s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+.anim .chips.on .chip{opacity:1;transform:none;transition-delay:0s,0s,0s,calc(var(--i)*80ms + 250ms),calc(var(--i)*80ms + 250ms)}
+
+/* principles: rules draw themselves, text slides in */
+.prin li{position:relative;border-top:0}
+.prin li:last-child{border-bottom:0}
+.prin li::before,.prin li:last-child::after{content:"";position:absolute;left:0;right:0;height:1px;background:var(--line)}
+.prin li::before{top:0}
+.prin li:last-child::after{bottom:0}
+.prin li:nth-child(1){--i:0}.prin li:nth-child(2){--i:1}.prin li:nth-child(3){--i:2}
+.anim .prin li{opacity:0;transform:translateX(-22px);transition:opacity .8s ease,transform .9s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i)*170ms + 350ms)}
+.anim .prin li::before,.anim .prin li:last-child::after{transform:scaleX(0);transform-origin:left;transition:transform 1.1s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i)*170ms + 250ms)}
+.anim .rv.on .prin li{opacity:1;transform:none}
+.anim .rv.on .prin li::before,.anim .rv.on .prin li:last-child::after{transform:none}
+
+/* thumbnail card tilts up to meet you as you scroll (driven by scroll position, --t = 0..1) */
+.anim .demo{transform:perspective(1100px) rotateX(calc((1 - var(--t,1))*14deg)) translateY(calc((1 - var(--t,1))*46px)) scale(calc(.9 + .1*var(--t,1)));transform-origin:50% 0;will-change:transform}
+
+/* closing section: the glow rises with the scroll */
+.close{position:relative}
+.close::before{content:"";position:absolute;inset:0 -20vw;pointer-events:none;background:radial-gradient(520px 340px at 30% 70%,rgba(139,92,246,.28),transparent 70%);opacity:var(--g,0);transform:translateY(calc((1 - var(--g,0))*60px))}
+.close>*{position:relative}
 
 @media (max-width:860px){
   .hero-in,.test-in{grid-template-columns:minmax(0,1fr)}
@@ -270,8 +318,10 @@ img{max-width:100%}
 <script>
 document.documentElement.classList.add('js');
 const ITEMS=[{"f": "p01", "w": 1119, "h": 1400, "t": "Final Chemistry Review", "tag": "Review campaign", "c": "posts"}, {"f": "p02", "w": 1119, "h": 1400, "t": "Chemistry Review Series", "tag": "Review campaign", "c": "posts"}, {"f": "n_poster", "w": 905, "h": 1280, "t": "Chemistry in Science, 3rd Prep", "tag": "Brand poster", "c": "posts"}, {"f": "n_square", "w": 1280, "h": 1280, "t": "Teacher Brand Post", "tag": "Brand identity", "c": "posts"}, {"f": "p03", "w": 1120, "h": 1400, "t": "Eid Greeting, Chemistry", "tag": "Greeting", "c": "posts"}, {"f": "p07", "w": 1120, "h": 1400, "t": "Eid Greeting, Arabic", "tag": "Greeting", "c": "posts"}, {"f": "p08", "w": 1120, "h": 1400, "t": "Eid Greeting, Teacher", "tag": "Greeting", "c": "posts"}, {"f": "me_poster", "w": 1045, "h": 1400, "t": "Personal Brand Poster", "tag": "Personal brand", "c": "posts"}, {"f": "p06", "w": 1080, "h": 1350, "t": "Arabic, Enrollment Open", "tag": "Enrollment", "c": "posts"}, {"f": "p04", "w": 1046, "h": 1400, "t": "Arabic (Azhar), Class Days", "tag": "Course ad", "c": "posts"}, {"f": "p09", "w": 1400, "h": 1400, "t": "Registration Opens, Primary", "tag": "Enrollment", "c": "posts"}, {"f": "p10", "w": 1400, "h": 1400, "t": "Registration Opens, Arabic", "tag": "Enrollment", "c": "posts"}, {"f": "p05", "w": 1400, "h": 1400, "t": "Top Achievers, Integrated Sciences", "tag": "Honor board", "c": "posts"}, {"f": "p11", "w": 1400, "h": 1400, "t": "Honor Roll, 1st Secondary Azhar", "tag": "Honor board", "c": "posts"}, {"f": "s13", "w": 1080, "h": 1350, "t": "English, Weekly Schedule", "tag": "Class schedule", "c": "schedules"}, {"f": "s14", "w": 1080, "h": 1080, "t": "English, Weekly Schedule", "tag": "Class schedule", "c": "schedules"}, {"f": "s15", "w": 1080, "h": 1350, "t": "Science, Preparatory", "tag": "Class schedule", "c": "schedules"}, {"f": "s16", "w": 1080, "h": 1350, "t": "Science, Prep and Secondary", "tag": "Class schedule", "c": "schedules"}, {"f": "t17", "w": 1280, "h": 720, "t": "Free First Lecture Course", "tag": "Thumbnail", "c": "youtube"}, {"f": "t18", "w": 1280, "h": 720, "t": "Chemistry Review, Coming Soon", "tag": "Thumbnail", "c": "youtube"}, {"f": "n_lecture1", "w": 1280, "h": 720, "t": "Lecture 1, Transition Elements", "tag": "Thumbnail", "c": "youtube"}, {"f": "n_month1", "w": 1280, "h": 720, "t": "Month One Course, 3rd Secondary", "tag": "Thumbnail", "c": "youtube"}, {"f": "n_prep3", "w": 1280, "h": 720, "t": "3rd Prep Course", "tag": "Thumbnail", "c": "youtube"}, {"f": "n_prep_room", "w": 1280, "h": 720, "t": "Prep Stage Room", "tag": "Thumbnail", "c": "youtube"}, {"f": "n_sec_room", "w": 1280, "h": 720, "t": "Secondary Stage Room", "tag": "Thumbnail", "c": "youtube"}, {"f": "n_banner", "w": 1280, "h": 496, "t": "Channel Banner, Chemistry and Science", "tag": "Channel banner", "c": "youtube"}];
+const LINKS={p01:'https://canva.link/7cimw11u8i3lsjs'};
 const byF=Object.fromEntries(ITEMS.map(x=>[x.f,x]));
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(!reduce)document.documentElement.classList.add('anim');
 const $=s=>document.querySelector(s);
 
 /* name reveal */
@@ -321,28 +371,37 @@ const $=s=>document.querySelector(s);
 const FILTERS=[['all','All'],['posts','Social posts'],['schedules','Class schedules'],['youtube','Thumbnails and banner']];
 let cat='all',visible=[];
 const grid=$('#grid'),chips=$('#chips');
-FILTERS.forEach(([k,label])=>{
+FILTERS.forEach(([k,label],ix)=>{
   const n=k==='all'?ITEMS.length:ITEMS.filter(x=>x.c===k).length;
-  const b=document.createElement('button');b.className='chip';b.type='button';b.dataset.k=k;b.setAttribute('aria-pressed',k==='all');
+  const b=document.createElement('button');b.className='chip';b.type='button';b.dataset.k=k;b.style.setProperty('--i',ix);b.setAttribute('aria-pressed',k==='all');
   b.innerHTML=label+' <small>'+n+'</small>';
   b.addEventListener('click',()=>{cat=k;chips.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));render();});
   chips.appendChild(b);
 });
+const tileIO=new IntersectionObserver(es=>{
+  let k=0;
+  es.filter(en=>en.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top||a.boundingClientRect.left-b.boundingClientRect.left).forEach(en=>{
+    en.target.style.setProperty('--d',Math.min(k++,5)*90+'ms');
+    en.target.classList.add('in');tileIO.unobserve(en.target);
+    setTimeout(()=>en.target.style.setProperty('--d','0ms'),1800);
+  });
+},{threshold:.12,rootMargin:'0px 0px -6% 0px'});
 function render(){
   grid.textContent='';
   visible=ITEMS.filter(x=>cat==='all'||x.c===cat);
   visible.forEach((d,i)=>{
-    const b=document.createElement('button');b.className='tile';b.type='button';b.style.setProperty('--n',Math.min(i,12));
-    b.setAttribute('aria-label','Open '+d.t);
+    const link=LINKS[d.f];const b=document.createElement(link?'a':'button');b.className='tile';b.style.setProperty('--n',Math.min(i,12));
+    if(link){b.href=link;b.target='_blank';b.rel='noopener noreferrer';}else b.type='button';
+    b.setAttribute('aria-label',link?d.t+' (opens on Canva in a new tab)':'Open '+d.t);
     const im=new Image();im.src='img/'+d.f+'.jpg';im.alt=d.t+', '+d.tag;im.width=d.w;im.height=d.h;im.loading='lazy';
     const cap=document.createElement('span');cap.className='cap';cap.innerHTML='<b></b><i></i>';cap.firstChild.textContent=d.t;cap.lastChild.textContent=d.tag;
     b.append(im,cap);
-    b.addEventListener('click',()=>openLb(i,b));
+    if(!link)b.addEventListener('click',()=>openLb(i,b));
     if(!reduce&&matchMedia('(hover:hover)').matches){
       b.addEventListener('pointermove',e=>{const r=b.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;b.style.setProperty('--ry',(x*7).toFixed(2)+'deg');b.style.setProperty('--rx',(-y*7).toFixed(2)+'deg');});
       b.addEventListener('pointerleave',()=>{b.style.setProperty('--rx','0deg');b.style.setProperty('--ry','0deg');});
     }
-    grid.appendChild(b);
+    grid.appendChild(b);tileIO.observe(b);
   });
 }
 render();
@@ -389,6 +448,46 @@ lb.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches
   const secs=links.map(a=>document.querySelector(a.getAttribute('href')));
   const nio=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){links.forEach((a,i)=>a.classList.toggle('on',secs[i]===en.target));}}),{rootMargin:'-45% 0px -50% 0px'});
   secs.forEach(s=>s&&nio.observe(s));
+})();
+
+/* scroll animations: heading words, demo tilt, nav progress, closing glow */
+(function(){
+  if(reduce)return;
+  const heads=[...document.querySelectorAll('h2')];
+  heads.forEach(h=>{
+    let i=0;
+    const walk=node=>[...node.childNodes].forEach(n=>{
+      if(n.nodeType===3){
+        const frag=document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach(part=>{
+          if(!part)return;
+          if(/^\s+$/.test(part)){frag.appendChild(document.createTextNode(' '));return;}
+          const w=document.createElement('span');w.className='w';
+          const t=document.createElement('span');t.textContent=part;t.style.setProperty('--i',i++);
+          w.appendChild(t);frag.appendChild(w);
+        });
+        n.replaceWith(frag);
+      }else if(n.nodeType===1&&n.tagName!=='BR')walk(n);
+    });
+    walk(h);h.classList.add('split');
+  });
+  const hio=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('on');hio.unobserve(en.target);}}),{threshold:.4});
+  heads.forEach(h=>hio.observe(h));
+
+  const root=document.documentElement,demo=$('#demo'),close=$('#hello');
+  let queued=false;
+  function frame(){
+    queued=false;
+    const vh=innerHeight,max=root.scrollHeight-vh;
+    root.style.setProperty('--p',max>0?Math.min(1,scrollY/max).toFixed(4):0);
+    const r=demo.getBoundingClientRect(),c=r.top+r.height/2;
+    demo.style.setProperty('--t',Math.max(0,Math.min(1,(vh-c)/(vh*.5))).toFixed(3));
+    const q=close.getBoundingClientRect();
+    close.style.setProperty('--g',Math.max(0,Math.min(1,(vh-q.top)/(vh*.8))).toFixed(3));
+  }
+  const ask=()=>{if(!queued){queued=true;requestAnimationFrame(frame);}};
+  addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);
+  frame();
 })();
 </script>
 </body>
