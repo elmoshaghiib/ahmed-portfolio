@@ -112,16 +112,48 @@ a.tile{text-decoration:none;color:inherit}
 .prin li:last-child{border-bottom:1px solid var(--line)}
 .prin b{display:block;font:700 1.05rem/1.2 var(--display)}
 .prin span{display:block;margin-top:4px;color:var(--muted);font-size:.95rem}
-.demo{position:relative;aspect-ratio:16/9;border-radius:22px;overflow:hidden;background:var(--ink-2);box-shadow:0 40px 80px -30px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.12)}
-.demo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(30px) saturate(.9) brightness(.8);transform:scale(1.12);transition:filter .35s ease,transform .35s ease}
-.demo.live img{filter:none;transform:none}
-.demo .bar{position:absolute;left:0;bottom:0;height:5px;width:0;background:var(--gold)}
-.demo.live .bar{animation:drain 1s linear forwards}
-.demo .go{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:14px;text-align:center;padding:20px}
-.demo.live .go{display:none}
-.go .btn{border-color:var(--gold)}
-.verdict{margin:16px 0 0;min-height:3.2em;color:var(--muted);font-size:.95rem}
-.verdict[hidden]{display:block!important;visibility:hidden}
+.demo{position:relative;aspect-ratio:16/9;margin-top:40px;isolation:isolate}
+.demo::before{content:"";position:absolute;inset:-22% -12% -18%;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(139,92,246,.38),transparent);filter:blur(24px)}
+.card{position:absolute;inset:0;border-radius:22px;overflow:hidden;background:var(--ink-2);transform-origin:50% 100%;
+  box-shadow:0 30px 60px -28px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.12);
+  transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .45s ease,filter .5s ease,box-shadow .3s ease}
+.card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(26px) saturate(.9) brightness(.8);transform:scale(1.14);transition:filter .35s ease,transform .35s ease}
+.card::after{content:"";position:absolute;inset:0;background:rgba(10,6,22,.28);transition:opacity .35s ease;pointer-events:none}
+.card[data-p="0"]{z-index:3}
+.card[data-p="1"]{z-index:2;transform:translateY(-17px) scale(.94);filter:brightness(.6)}
+.card[data-p="2"]{z-index:1;transform:translateY(-34px) scale(.88);filter:brightness(.34)}
+.card[data-p="out"]{z-index:4;transform:translateX(118%) rotate(9deg);opacity:0}
+.card.snap,.card.snap img{transition:none!important}
+.demo.live .card[data-p="0"]{box-shadow:0 30px 60px -28px rgba(0,0,0,.9),0 0 0 2px var(--gold),0 0 46px rgba(242,182,50,.32)}
+.demo.live .card[data-p="0"] img{filter:none;transform:none}
+.demo.live .card[data-p="0"]::after{opacity:0}
+.fx{position:absolute;inset:0;z-index:6;pointer-events:none}
+.go{position:absolute;inset:0;display:grid;place-items:center;transition:opacity .25s ease,visibility .25s}
+.go .btn{pointer-events:auto;border-color:var(--gold)}
+.demo.live .go{opacity:0;visibility:hidden}
+.timer{position:absolute;top:18px;right:18px;width:54px;height:54px;display:grid;place-items:center;opacity:0;transform:scale(.8);transition:opacity .25s ease,transform .35s cubic-bezier(.2,.8,.2,1)}
+.timer svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.timer circle{stroke-width:3}
+.timer .trk{fill:rgba(8,5,18,.6);stroke:rgba(255,255,255,.22)}
+.timer .arc{fill:none;stroke:var(--gold);stroke-linecap:round;stroke-dasharray:119.4;stroke-dashoffset:0}
+.timer b{position:relative;font:800 .92rem/1 var(--display);font-variant-numeric:tabular-nums}
+.demo.live .timer{opacity:1;transform:none}
+.demo.live .arc{animation:ring 1s linear forwards}
+@keyframes ring{to{stroke-dashoffset:119.4}}
+
+.after{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:26px}
+.verdict{margin:0;flex:1 1 260px;min-height:3.2em;color:var(--muted);font-size:.95rem;opacity:0;transform:translateY(6px);transition:opacity .45s ease,transform .45s ease}
+.after .btn{opacity:0;visibility:hidden;transition:opacity .45s ease,transform .2s,background .2s,border-color .2s}
+.after.done .verdict{opacity:1;transform:none}
+.after.done .btn{opacity:1;visibility:visible}
+
+/* checklist ticks that fill while the test runs */
+.prin li{display:grid;grid-template-columns:30px minmax(0,1fr);column-gap:16px;align-items:start}
+.prin li b,.prin li span{grid-column:2}
+.tick{grid-column:1;grid-row:1 / span 2;width:30px;height:30px;margin-top:2px;border-radius:50%;border:1px solid rgba(255,255,255,.22);display:grid;place-items:center;color:#1a1205;transition:background .3s ease,border-color .3s ease,box-shadow .3s ease}
+.tick svg{width:15px;height:15px;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .35s ease}
+.test.live .tick,.test.done .tick{background:var(--gold);border-color:var(--gold);box-shadow:0 0 0 6px rgba(242,182,50,.14);transition-delay:calc(var(--i)*.3s)}
+.test.live .tick svg,.test.done .tick svg{stroke-dashoffset:0;transition-delay:calc(var(--i)*.3s + .1s)}
 
 /* close */
 .close{text-align:left}
@@ -204,7 +236,7 @@ footer a:hover{color:var(--gold)}
   .col{animation:none}
   .tile,.lb img{animation:none}
   .js .rv{opacity:1;transform:none;transition:none}
-  .demo img,.demo.live .bar{transition:none;animation-duration:1s}
+  .card,.card img,.tick,.tick svg{transition:none}
 }
 </style>
 
@@ -272,19 +304,25 @@ img{max-width:100%}
       <h2>Work that <span class="serif">speaks</span> before I do</h2>
       <p class="sub" style="margin-top:18px">Every design has to deliver its idea in one second. Try it on a thumbnail: it opens for exactly one second, then blurs again.</p>
       <ul class="prin">
-        <li><b>A clear title</b><span>The words come first, large enough to read at a glance.</span></li>
-        <li><b>A picture that tells a story</b><span>The image explains the lesson before the text does.</span></li>
-        <li><b>Colors that set each campaign apart</b><span>Every teacher gets a palette that is theirs.</span></li>
+        <li><i class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><b>A clear title</b><span>The words come first, large enough to read at a glance.</span></li>
+        <li><i class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><b>A picture that tells a story</b><span>The image explains the lesson before the text does.</span></li>
+        <li><i class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><b>Colors that set each campaign apart</b><span>Every teacher gets a palette that is theirs.</span></li>
       </ul>
     </div>
     <div class="rv">
       <div class="demo" id="demo">
-        <img id="demoImg" alt="A YouTube thumbnail, blurred until you start the test">
-        <div class="bar" id="bar"></div>
-        <div class="go"><button class="btn main" id="goBtn" type="button">Show it for 1 second</button></div>
+        <div class="card"><img alt=""></div>
+        <div class="card"><img alt=""></div>
+        <div class="card"><img alt=""></div>
+        <div class="fx">
+          <div class="timer" aria-hidden="true"><svg viewBox="0 0 44 44"><circle class="trk" cx="22" cy="22" r="19"/><circle class="arc" cx="22" cy="22" r="19"/></svg><b id="tnum">1.0</b></div>
+          <div class="go"><button class="btn main" id="goBtn" type="button">Show it for 1 second</button></div>
+        </div>
       </div>
-      <p class="verdict" id="verdict" aria-live="polite" hidden>Time is up. Could you read the title and place the face? That is the brief for every piece in this portfolio.</p>
-      <button class="btn" id="again" type="button" hidden style="margin-top:6px">Try another thumbnail</button>
+      <div class="after" id="after">
+        <p class="verdict" id="verdict" aria-live="polite"></p>
+        <button class="btn" id="again" type="button">Try another thumbnail</button>
+      </div>
     </div>
   </div>
 </section>
@@ -424,19 +462,47 @@ addEventListener('keydown',e=>{if(lb.hidden)return;if(e.key==='Escape')closeLb()
 let sx=null;lb.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;},{passive:true});
 lb.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>50)show(cur+(dx<0?1:-1));sx=null;});
 
-/* one-second test */
+/* one-second test: a stack of thumbnails, the top one opens for exactly one second */
 (function(){
   const pool=ITEMS.filter(x=>x.c==='youtube'&&x.f!=='n_banner');
-  const demo=$('#demo'),img=$('#demoImg'),verdict=$('#verdict'),again=$('#again');let last=-1,busy=false;
-  function pick(){let i;do{i=Math.floor(Math.random()*pool.length);}while(i===last&&pool.length>1);last=i;img.src='img/'+pool[i].f+'.jpg';}
-  pick();
+  const demo=$('#demo'),after=$('#after'),verdict=$('#verdict'),again=$('#again'),box=$('#test'),tnum=$('#tnum');
+  const MSG='Time is up. Could you read the title and place the face? That is the brief for every piece in this portfolio.';
+  const stack=[...demo.querySelectorAll('.card')];
+  let busy=false;
+  const place=()=>stack.forEach((c,i)=>{c.dataset.p=i;});
+  function setImg(c){
+    const shown=[...demo.querySelectorAll('.card img')].map(im=>im.getAttribute('src'));
+    const opts=pool.filter(x=>!shown.includes('img/'+x.f+'.jpg'));
+    const list=opts.length?opts:pool;
+    c.querySelector('img').src='img/'+list[Math.floor(Math.random()*list.length)].f+'.jpg';
+  }
+  stack.forEach(c=>{c.querySelector('img').removeAttribute('src');});
+  stack.forEach(setImg);place();
+  function start(){
+    demo.classList.add('live');box.classList.add('live');
+    const t0=performance.now();
+    (function tick(t){const l=Math.max(0,1-(t-t0)/1000);tnum.textContent=l.toFixed(1);if(l>0)requestAnimationFrame(tick);})(t0);
+    setTimeout(()=>{
+      demo.classList.remove('live');box.classList.remove('live');box.classList.add('done');
+      tnum.textContent='1.0';verdict.textContent=MSG;after.classList.add('done');busy=false;
+    },1000);
+  }
   function go(){
-    if(busy)return;busy=true;verdict.hidden=true;again.hidden=true;
-    demo.classList.add('live');
-    setTimeout(()=>{demo.classList.remove('live');verdict.hidden=false;again.hidden=false;busy=false;},1000);
+    if(busy)return;busy=true;
+    after.classList.remove('done');verdict.textContent='';
+    const wasDone=box.classList.contains('done');
+    box.classList.remove('done');
+    setTimeout(start,wasDone?260:0);
+  }
+  function next(){
+    const top=stack.shift();top.dataset.p='out';place();
+    setTimeout(()=>{setImg(top);top.classList.add('snap');stack.push(top);place();void top.offsetWidth;top.classList.remove('snap');},520);
   }
   $('#goBtn').addEventListener('click',go);
-  again.addEventListener('click',()=>{pick();go();});
+  again.addEventListener('click',()=>{
+    if(busy)return;busy=true;after.classList.remove('done');next();
+    setTimeout(()=>{busy=false;go();},640);
+  });
 })();
 
 /* reveal + nav state */
