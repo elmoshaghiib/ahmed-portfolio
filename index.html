@@ -65,7 +65,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .stat strong{display:block;font:800 clamp(2rem,4vw,2.9rem)/1 var(--display);letter-spacing:-.03em;color:var(--gold);font-variant-numeric:tabular-nums}
 .stat span{display:block;margin-top:6px;font-size:.84rem;color:var(--muted);line-height:1.35}
 
-.stage{position:relative;height:clamp(420px,62vw,660px);overflow:hidden;border-radius:28px;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 13%,#000 87%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 13%,#000 87%,transparent)}
+.stage{position:relative;height:clamp(420px,62vw,660px);overflow:hidden;
+  -webkit-mask-image:linear-gradient(to bottom,transparent,#000 13%,#000 87%,transparent),linear-gradient(to right,transparent,#000 14%,#000 86%,transparent);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(to bottom,transparent,#000 13%,#000 87%,transparent),linear-gradient(to right,transparent,#000 14%,#000 86%,transparent);
+  mask-composite:intersect}
 .stage-in{position:absolute;inset:-14% -12%;display:flex;justify-content:center;gap:14px;transform:rotate(-8deg)}
 .col{width:clamp(112px,20vw,196px);flex:none;animation:up 46s linear infinite}
 .col.b{animation-duration:58s;animation-direction:reverse;margin-top:-90px}
